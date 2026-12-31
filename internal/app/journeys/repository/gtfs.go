@@ -26,6 +26,7 @@ func newGTFSBundle(gtfsPath string, skipValidation bool) *GTFSBundle {
 		reader, err := createCSVReaderForFile(path.Join(gtfsPath, file))
 		if err != nil {
 			bundle.Errors = append(bundle.Errors, err)
+			continue
 		}
 
 		var gtfsErrors []error
@@ -58,6 +59,10 @@ func newGTFSBundle(gtfsPath string, skipValidation bool) *GTFSBundle {
 		}
 	}
 
+	if bundle.Municipalities == nil {
+		bundle.Municipalities = &municipalityData{}
+	}
+
 	if !skipValidation {
 		bundle.ValidationNotices = append(bundle.ValidationNotices, ggtfs.ValidateTrips(bundle.Trips, bundle.Routes, bundle.CalendarItems, bundle.Shapes)...)
 		bundle.ValidationNotices = append(bundle.ValidationNotices, ggtfs.ValidateShapes(bundle.Shapes)...)
@@ -74,6 +79,7 @@ func createCSVReaderForFile(path string) (*csv.Reader, error) {
 	if err != nil {
 		return nil, err
 	}
+	defer csvFile.Close()
 
 	sr, _ := utfbom.Skip(csvFile)
 
